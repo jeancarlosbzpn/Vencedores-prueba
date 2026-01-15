@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club de Conquistadores - Gestión de Miembros</title>
+    <style>
+        :root {
+            --color-primary: #2d5016;
+            --color-secondary: #4a7c24;
+            --color-accent: #7cb342;
+            --color-bg: #fafaf8;
+            --color-surface: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-light: #666666;
+            --color-border: #e0e0d8;
+            --color-danger: #c62828;
+            --color-warning: #f57c00;
+            --color-success: #2e7d32;
+            --shadow: 0 2px 8px rgba(45, 80, 22, 0.08);
+            --shadow-lg: 0 8px 24px rgba(45, 80, 22, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fafaf8 0%, #f0f0e8 100%);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--color-surface);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 4px rgba(124, 179, 66, 0.1);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-accent) 100%);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-primary);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-accent);
+            background: var(--color-bg);
+        }
+
+        .btn-danger {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .member-card {
+            background: var(--color-surface);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--color-accent);
+        }
+
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .member-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .member-info h3 {
+            font-size: 1.25rem;
+            color: var(--color-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .member-clase {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--color-accent);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .member-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-text-light);
+            font-size: 0.95rem;
+        }
+
+        .detail-row span:first-child {
+            font-weight: 600;
+            color: var(--color-primary);
+            min-width: 80px;
+        }
+
+        .member-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            flex: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeInModal 0.3s ease;
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--color-bg);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 4px rgba(124, 179, 66, 0.1);
+            background: var(--color-surface);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--color-surface);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--color-text-light);
+            margin-bottom: 2rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--color-text-light);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-activo {
+            background: rgba(46, 125, 50, 0.15);
+            color: var(--color-success);
+        }
+
+        .status-inactivo {
+            background: rgba(198, 40, 40, 0.15);
+            color: var(--color-danger);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.75rem;
+            }
+
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .stat-card {
+                padding: 1rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        .required::after {
+            content: ' *';
+            color: var(--color-danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛺ Club de Conquistadores</h1>
+            <p>Sistema de Gestión de Miembros</p>
+        </header>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalMiembros">0</div>
+                <div class="stat-label">Total Miembros</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalActivos">0</div>
+                <div class="stat-label">Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalInactivos">0</div>
+                <div class="stat-label">Inactivos</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Buscar por nombre, clase o unidad...">
+            </div>
+            <button class="btn btn-primary" onclick="openModal()">
+                ➕ Agregar Miembro
+            </button>
+            <button class="btn btn-secondary" onclick="exportData()">
+                💾 Exportar Datos
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+                📂 Importar Datos
+            </button>
+        </div>
+
+        <div class="members-grid" id="membersGrid">
+            <!-- Los miembros se cargarán aquí dinámicamente -->
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">👥</div>
+            <h3>No hay miembros registrados</h3>
+            <p>Comienza agregando el primer miembro de tu club de conquistadores</p>
+            <button class="btn btn-primary" onclick="openModal()">
+                ➕ Agregar Primer Miembro
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar miembro -->
+    <div class="modal" id="memberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Agregar Nuevo Miembro</h2>
+                <p>Completa la información del conquistador</p>
+            </div>
+            <div class="modal-body">
+                <form id="memberForm">
+                    <div class="form-group">
+                        <label for="nombre" class="required">Nombre Completo</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fechaNacimiento" class="required">Fecha de Nacimiento</label>
+                        <input type="date" id="fechaNacimiento" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clase" class="required">Clase</label>
+                        <select id="clase" required>
+                            <option value="">Seleccionar clase</option>
+                            <option value="Abejita Laboriosa">Abejita Laboriosa</option>
+                            <option value="Rayo de Sol">Rayo de Sol</option>
+                            <option value="Manos Ayudadoras">Manos Ayudadoras</option>
+                            <option value="Constructor">Constructor</option>
+                            <option value="Amigo">Amigo</option>
+                            <option value="Compañero">Compañero</option>
+                            <option value="Explorador">Explorador</option>
+                            <option value="Orientador">Orientador</option>
+                            <option value="Viajero">Viajero</option>
+                            <option value="Guía">Guía</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unidad">Unidad</label>
+                        <input type="text" id="unidad" placeholder="Ej: Leones, Águilas, etc.">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contacto" class="required">Teléfono de Contacto</label>
+                        <input type="tel" id="contacto" required placeholder="Teléfono de padres/tutores">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Correo Electrónico</label>
+                        <input type="email" id="email" placeholder="correo@ejemplo.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="direccion">Dirección</label>
+                        <textarea id="direccion" rows="2" placeholder="Dirección completa"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado" class="required">Estado</label>
+                        <select id="estado" required>
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notas">Notas Adicionales</label>
+                        <textarea id="notas" rows="3" placeholder="Alergias, información médica, etc."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            💾 Guardar Miembro
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos local usando localStorage
+        let miembros = JSON.parse(localStorage.getItem('conquistadores_miembros')) || [];
+        let editingId = null;
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMiembros();
+            updateStats();
+            
+            // Event listener para búsqueda
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                renderMiembros(e.target.value);
+            });
+
+            // Event listener para el formulario
+            document.getElementById('memberForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveMiembro();
+            });
+        });
+
+        // Abrir modal
+        function openModal(id = null) {
+            editingId = id;
+            const modal = document.getElementById('memberModal');
+            const form = document.getElementById('memberForm');
+            const title = document.getElementById('modalTitle');
+
+            if (id !== null) {
+                // Modo edición
+                const miembro = miembros.find(m => m.id === id);
+                title.textContent = 'Editar Miembro';
+                
+                document.getElementById('nombre').value = miembro.nombre;
+                document.getElementById('fechaNacimiento').value = miembro.fechaNacimiento;
+                document.getElementById('clase').value = miembro.clase;
+                document.getElementById('unidad').value = miembro.unidad || '';
+                document.getElementById('contacto').value = miembro.contacto;
+                document.getElementById('email').value = miembro.email || '';
+                document.getElementById('direccion').value = miembro.direccion || '';
+                document.getElementById('estado').value = miembro.estado;
+                document.getElementById('notas').value = miembro.notas || '';
+            } else {
+                // Modo agregar
+                title.textContent = 'Agregar Nuevo Miembro';
+                form.reset();
+            }
+
+            modal.classList.add('active');
+        }
+
+        // Cerrar modal
+        function closeModal() {
+            document.getElementById('memberModal').classList.remove('active');
+            document.getElementById('memberForm').reset();
+            editingId = null;
+        }
+
+        // Guardar miembro
+        function saveMiembro() {
+            const miembro = {
+                id: editingId || Date.now(),
+                nombre: document.getElementById('nombre').value,
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                clase: document.getElementById('clase').value,
+                unidad: document.getElementById('unidad').value,
+                contacto: document.getElementById('contacto').value,
+                email: document.getElementById('email').value,
+                direccion: document.getElementById('direccion').value,
+                estado: document.getElementById('estado').value,
+                notas: document.getElementById('notas').value,
+                fechaRegistro: editingId ? miembros.find(m => m.id === editingId).fechaRegistro : new Date().toISOString()
+            };
+
+            if (editingId) {
+                // Actualizar miembro existente
+                const index = miembros.findIndex(m => m.id === editingId);
+                miembros[index] = miembro;
+            } else {
+                // Agregar nuevo miembro
+                miembros.push(miembro);
+            }
+
+            localStorage.setItem('conquistadores_miembros', JSON.stringify(miembros));
+            closeModal();
+            renderMiembros();
+            updateStats();
+        }
+
+        // Calcular edad
+        function calcularEdad(fechaNacimiento) {
+            const hoy = new Date();
+            const nacimiento = new Date(fechaNacimiento);
+            let edad = hoy.getFullYear() - nacimiento.getFullYear();
+            const mes = hoy.getMonth() - nacimiento.getMonth();
+            
+            if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
+                edad--;
+            }
+            
+            return edad;
+        }
+
+        // Renderizar miembros
+        function renderMiembros(searchTerm = '') {
+            const grid = document.getElementById('membersGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            let filteredMiembros = miembros;
+            
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredMiembros = miembros.filter(m => 
+                    m.nombre.toLowerCase().includes(term) ||
+                    m.clase.toLowerCase().includes(term) ||
+                    (m.unidad && m.unidad.toLowerCase().includes(term))
+                );
+            }
+
+            if (filteredMiembros.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            
+            grid.innerHTML = filteredMiembros.map(miembro => {
+                const edad = calcularEdad(miembro.fechaNacimiento);
+                const iniciales = miembro.nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                
+                return `
+                    <div class="member-card">
+                        <div class="member-header">
+                            <div class="member-avatar">${iniciales}</div>
+                            <div class="member-info">
+                                <h3>${miembro.nombre}</h3>
+                                <span class="member-clase">${miembro.clase}</span>
+                            </div>
+                        </div>
+                        <div class="member-details">
+                            <div class="detail-row">
+                                <span>Edad:</span>
+                                <span>${edad} años</span>
+                            </div>
+                            ${miembro.unidad ? `
+                            <div class="detail-row">
+                                <span>Unidad:</span>
+                                <span>${miembro.unidad}</span>
+                            </div>
+                            ` : ''}
+                            <div class="detail-row">
+                                <span>Contacto:</span>
+                                <span>${miembro.contacto}</span>
+                            </div>
+                            ${miembro.email ? `
+                            <div class="detail-row">
+                                <span>Email:</span>
+                                <span>${miembro.email}</span>
+                            </div>
+                            ` : ''}
+                            <div class="detail-row">
+                                <span>Estado:</span>
+                                <span class="status-badge status-${miembro.estado}">
+                                    ${miembro.estado === 'activo' ? '✓ Activo' : '✗ Inactivo'}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="member-actions">
+                            <button class="btn btn-secondary btn-small" onclick="openModal(${miembro.id})">
+                                ✏️ Editar
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="deleteMiembro(${miembro.id})">
+                                🗑️ Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Eliminar miembro
+        function deleteMiembro(id) {
+            if (confirm('¿Estás seguro de que deseas eliminar este miembro?')) {
+                miembros = miembros.filter(m => m.id !== id);
+                localStorage.setItem('conquistadores_miembros', JSON.stringify(miembros));
+                renderMiembros();
+                updateStats();
+            }
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            const total = miembros.length;
+            const activos = miembros.filter(m => m.estado === 'activo').length;
+            const inactivos = miembros.filter(m => m.estado === 'inactivo').length;
+
+            document.getElementById('totalMiembros').textContent = total;
+            document.getElementById('totalActivos').textContent = activos;
+            document.getElementById('totalInactivos').textContent = inactivos;
+        }
+
+        // Exportar datos
+        function exportData() {
+            if (miembros.length === 0) {
+                alert('No hay datos para exportar');
+                return;
+            }
+
+            const dataStr = JSON.stringify(miembros, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `conquistadores_miembros_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Importar datos
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        if (confirm(`¿Deseas importar ${importedData.length} miembros? Esto reemplazará los datos actuales.`)) {
+                            miembros = importedData;
+                            localStorage.setItem('conquistadores_miembros', JSON.stringify(miembros));
+                            renderMiembros();
+                            updateStats();
+                            alert('Datos importados exitosamente');
+                        }
+                    } else {
+                        alert('Formato de archivo inválido');
+                    }
+                } catch (error) {
+                    alert('Error al leer el archivo: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('memberModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
